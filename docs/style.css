@@ -1,11 +1,11 @@
 /* ==========================================================================
    Huan Fu — portfolio
-   Direction A: "engineering console". Dark by default, light via system pref.
+   Direction A: "engineering console". Always dark.
    One accent color, monospace for labels/metadata, no entrance animations.
    ========================================================================== */
 
 :root {
-  color-scheme: dark light;
+  color-scheme: dark;
 
   --bg: #0d1117;
   --surface: #161b22;
@@ -21,23 +21,9 @@
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --max: 760px;
+  --max: 760px;       /* single-column width (tablets, small laptops) */
+  --max-wide: 1120px; /* two-column width on desktop */
   --radius: 8px;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #ffffff;
-    --surface: #f6f8fa;
-    --surface-hover: #eef1f4;
-    --border: #d0d7de;
-    --text: #24292f;
-    --heading: #1f2328;
-    --muted: #57606a;
-    --accent: #0f6e56;
-    --accent-soft: rgba(15, 110, 86, 0.08);
-    --grid-dot: #e3e7eb;
-  }
 }
 
 /* ---------- Base ---------- */
@@ -229,35 +215,6 @@ img { max-width: 100%; height: auto; display: block; }
   font-weight: 600;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  list-style: none;
-  padding: 0;
-  margin: 0 0 2rem;
-}
-.stats li {
-  margin: 0;
-  padding: 0.875rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.stats .value {
-  display: block;
-  font-family: var(--mono);
-  font-size: 1.375rem;
-  color: var(--heading);
-  line-height: 1.2;
-}
-.stats .label {
-  display: block;
-  font-size: 0.8125rem;
-  color: var(--muted);
-  margin-top: 0.25rem;
-}
-
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -273,19 +230,19 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* ---------- Sections ---------- */
 
-main { counter-reset: section; }
+body { counter-reset: section; }
 
 main > section {
   padding: 4rem 0 2.5rem;
   border-bottom: 1px solid var(--border);
 }
 
-main > section > .container > h2 {
+.section-title {
   counter-increment: section;
   font-size: 1.5rem;
   margin-bottom: 1.75rem;
 }
-main > section > .container > h2::before {
+.section-title::before {
   content: counter(section, decimal-leading-zero) ".";
   font-family: var(--mono);
   font-size: 0.9375rem;
@@ -377,12 +334,42 @@ main > section > .container > h2::before {
 
 .project-links {
   display: flex;
-  gap: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-family: var(--mono);
   font-size: 0.875rem;
-  margin: 0;
+  line-height: 1;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.project-links a::after { content: " ↗"; }
+.btn:hover { text-decoration: none; }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 82%, #ffffff);
+  border-color: color-mix(in srgb, var(--accent) 82%, #ffffff);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--accent);
+}
+.btn-secondary:hover { background: var(--accent-soft); }
+
+.btn .icon { width: 1rem; height: 1rem; flex: none; }
 
 /* ---------- Experience timeline ---------- */
 
@@ -454,14 +441,6 @@ main > section > .container > h2::before {
 .site-footer {
   padding: 4rem 0 3rem;
 }
-.site-footer h2 {
-  font-size: 1.5rem;
-  margin-bottom: 0.5rem;
-}
-.site-footer .lead {
-  color: var(--muted);
-  margin-bottom: 1.25rem;
-}
 .site-footer .links { margin-bottom: 2.5rem; }
 
 .fine-print {
@@ -469,6 +448,38 @@ main > section > .container > h2::before {
   font-size: 0.75rem;
   color: var(--muted);
   margin: 0 0 0.25rem;
+}
+
+/* ---------- Desktop: wider page, two-column sections ----------
+   The section title sits in a left rail (sticky while you scroll that section),
+   content in the right column. Paragraph line length stays close to the
+   single-column version; the extra width goes to the rail and to larger
+   project screenshots. */
+
+@media (min-width: 1024px) {
+  .container { max-width: var(--max-wide); padding: 0 2.5rem; }
+
+  .section-grid {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: 3rem;
+  }
+  .section-grid > * { grid-column: 2; }
+  .section-grid > .section-title {
+    grid-column: 1;
+    grid-row: 1 / span 50;
+    align-self: start;
+    position: sticky;
+    top: 5rem;
+    margin-bottom: 0;
+    font-size: 1.375rem;
+  }
+  .section-title::before {
+    display: block;
+    margin: 0 0 0.35rem;
+  }
+
+  .hero .intro { font-size: 1.1875rem; max-width: 46em; }
 }
 
 /* ---------- Small screens ---------- */
@@ -484,26 +495,10 @@ main > section > .container > h2::before {
   .hero { padding: 3.5rem 0 2.5rem; }
   .intro { font-size: 1.0625rem; }
 
-  .stats { gap: 0.5rem; }
-  .stats li { padding: 0.75rem; }
-  .stats .value { font-size: 1.125rem; }
-
   main > section { padding: 3rem 0 2rem; }
 
   .card { padding: 1.125rem; }
 
   .skills { grid-template-columns: 1fr; gap: 0.25rem; }
   .skills dd { margin-bottom: 0.9rem; }
-}
-
-@media (max-width: 520px) {
-  /* Stack the highlight stats: value on the left, label on the right */
-  .stats { grid-template-columns: 1fr; }
-  .stats li {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-  }
-  .stats .value { min-width: 6.5rem; }
-  .stats .label { margin-top: 0; }
 }
